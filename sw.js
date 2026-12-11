@@ -1,6 +1,6 @@
 // Offline-Cache für die App. Modelle verwaltet transformers.js selbst im Cache "transformers-cache".
 // Zusätzlich setzt der Service Worker Isolations-Header, damit die Spracherkennung mehrere Prozessorkerne nutzen kann.
-const V = 'gedanken-v1';
+const V = 'gedanken-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'analyze.js', 'worker.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'lib/transformers.min.js', 'lib/ort-wasm-simd-threaded.asyncify.mjs', 'lib/ort-wasm-simd-threaded.asyncify.wasm'];
 

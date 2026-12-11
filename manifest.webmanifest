@@ -1,0 +1,22 @@
+{
+  "name": "Gedanken – Sprach-Tagebuch",
+  "short_name": "Gedanken",
+  "description": "Kritiker, Erfolge und Glücksmomente einsprechen. Alles bleibt auf dem Handy.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16131a",
+  "theme_color": "#1f1a24",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kritiker einsprechen", "short_name": "Kritiker", "url": "./?neu=kritiker", "icons": [{ "src": "icons/s-kritiker.png", "sizes": "96x96" }] },
+    { "name": "Was gut lief einsprechen", "short_name": "Gut gelaufen", "url": "./?neu=erfolg", "icons": [{ "src": "icons/s-erfolg.png", "sizes": "96x96" }] },
+    { "name": "Glücksmoment einsprechen", "short_name": "Glück", "url": "./?neu=glueck", "icons": [{ "src": "icons/s-glueck.png", "sizes": "96x96" }] }
+  ]
+}

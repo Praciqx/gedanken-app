@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gedanken</title>
+<meta name="description" content="Privates Sprach-Tagebuch: Kritiker, Erfolge und Glücksmomente einsprechen, lokal transkribieren und auswerten.">
+<meta name="theme-color" content="#1f1a24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: leise, warm, privat – ein Notizbuch, das zuhört.
+   IDEA: drei Stimmen im Kopf, jede mit eigener Farbe; die Waage zeigt, welche lauter ist.
+   PICTURE: drei große Farbfelder zum Antippen; im Überblick eine Waage pro Tag.
+   COLOUR and TYPE: Pflaume (Kritiker), Grün (gut gelaufen), Sonnengelb (Glück) auf Weiß / Nachtviolett; Fraunces + Figtree.
+   LAYOUT: eine Spalte, Daumen-Reichweite, Navigation unten. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16131a);--card:light-dark(#f6f3f7,#221e27);--line:light-dark(#e7e1ea,#342e3b);
+--ink:light-dark(#1f1a24,#f3eff6);--soft:light-dark(#5f5768,#b3abbc);
+--k:light-dark(#6d3f8f,#b48ad6);--kbg:#5b2f7c;--e:light-dark(#11806a,#4cc7a6);--ebg:#0f7360;--g:light-dark(#c98200,#f2b53c);--gbg:#e09a13;
+--accent:var(--k)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:30px}h2{font-size:22px;margin:28px 0 12px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(92px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.date{color:var(--soft);font-size:15px}
+.view{display:none}.view.on{display:block}
+.muted{color:var(--soft)}.small{font-size:14px}
+
+/* Kategorie-Kacheln */
+.tiles{display:grid;gap:12px}
+.tile{position:relative;display:flex;align-items:stretch;border-radius:22px;color:#fff;overflow:hidden;min-height:clamp(118px,19vh,170px)}
+.tile.kritiker{background:var(--kbg)}.tile.erfolg{background:var(--ebg)}.tile.glueck{background:var(--gbg);color:#241500}
+.tile .go{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;border:0;background:none;padding:18px 20px;gap:4px}
+.tile .go b{font:600 26px/1.05 Fraunces,Georgia,serif}
+.tile .go span{opacity:.88;font-size:15px}
+.tile .mic{position:absolute;right:18px;top:16px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;pointer-events:none}
+.tile .type{position:absolute;right:12px;bottom:12px;border:0;border-radius:12px;background:rgba(255,255,255,.18);padding:8px 12px;font-size:14px;color:inherit;min-height:40px}
+.tile .cnt{position:absolute;left:20px;top:16px;font-size:13px;opacity:.85}
+
+/* Hinweis-Karten */
+.note{background:var(--card);border-radius:16px;padding:14px 16px;margin:16px 0;display:grid;gap:10px}
+.note .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.btn{border:0;border-radius:14px;padding:11px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:#b3261e;color:#fff}
+.btn:disabled{opacity:.5}
+
+/* Einträge */
+.list{display:grid;gap:8px}
+.entry{display:grid;grid-template-columns:6px 1fr auto;gap:12px;align-items:start;background:var(--card);border-radius:14px;padding:12px 12px 12px 0;border:0;text-align:left;width:100%;overflow:hidden}
+.entry .stripe{align-self:stretch;border-radius:0 6px 6px 0}
+.entry .meta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap}
+.entry p{margin:2px 0 0;overflow-wrap:anywhere}
+.entry .st{font-style:italic;color:var(--soft)}
+.c-kritiker{background:var(--k)}.c-erfolg{background:var(--e)}.c-glueck{background:var(--g)}
+.t-kritiker{color:var(--k)}.t-erfolg{color:var(--e)}.t-glueck{color:var(--g)}
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 8px;font-weight:600}
+.empty{color:var(--soft);padding:18px;text-align:center;border:1.5px dashed var(--line);border-radius:16px}
+mark{background:color-mix(in srgb,var(--g) 35%,transparent);color:inherit;border-radius:3px}
+
+/* Suche / Chips */
+.field{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--bg);font-size:16px;min-height:46px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Waage */
+.verdict{font:600 24px/1.15 Fraunces,Georgia,serif;margin:6px 0 14px;text-wrap:balance}
+.stack3{display:flex;height:16px;border-radius:10px;overflow:hidden;background:var(--line)}
+.stack3 i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:8px}
+.legend b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.scale{display:grid;gap:6px;margin-top:8px}
+.srow{display:grid;grid-template-columns:4.6em 1fr 1fr;align-items:center;gap:0;font-size:14px}
+.srow .d{color:var(--soft);white-space:nowrap}
+.srow .neg{display:flex;justify-content:flex-end;border-right:2px solid var(--ink);padding-right:2px;height:22px;align-items:center}
+.srow .pos{display:flex;padding-left:2px;height:22px;align-items:center}
+.srow .neg i,.srow .pos i{display:block;height:16px}
+.srow .neg i{border-radius:6px 0 0 6px}.srow .pos i:last-child{border-radius:0 6px 6px 0}
+.srow small{padding:0 6px;color:var(--soft);font-size:12px;white-space:nowrap}
+.axis{display:grid;grid-template-columns:4.6em 1fr 1fr;font-size:12px;color:var(--soft)}
+.axis span:nth-child(2){text-align:right;padding-right:8px}.axis span:nth-child(3){padding-left:8px}
+
+/* Themen */
+.theme{background:var(--card);border-radius:14px;overflow:hidden}
+.theme>button{width:100%;border:0;background:none;text-align:left;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.theme .n{font:600 20px Fraunces,Georgia,serif}
+.theme .kind{font-size:12px;color:var(--soft)}
+.theme .stack3{height:8px;grid-column:1/-1}
+.theme ul{margin:0;padding:0 14px 12px 30px;display:grid;gap:6px;font-size:15px}
+.theme li::marker{color:var(--soft)}
+.addtheme{display:flex;gap:8px;margin:8px 0 4px}
+.addtheme .field{flex:1}
+.preview{font-size:14px;color:var(--soft);min-height:21px}
+.x{border:0;background:none;color:var(--soft);font-size:14px;padding:4px 8px;min-height:32px}
+
+/* Navigation */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{border:0;background:none;padding:9px 4px 10px;font-size:12.5px;color:var(--soft);display:grid;justify-items:center;gap:3px;min-height:58px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
+
+/* Aufnahme */
+#rec{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 28px);color:#fff;background:var(--kbg)}
+#rec.on{display:flex}
+#rec.erfolg{background:var(--ebg)}#rec.glueck{background:var(--gbg);color:#241500}
+#rec h1{font-size:34px}
+#rec .q{font-size:19px;opacity:.9;max-width:28ch;margin-top:8px}
+#rec .mid{display:grid;place-items:center;gap:18px}
+#rec .ring{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);position:relative}
+#rec .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.22);transform:scale(var(--lv,0.6));transition:transform .08s}
+#rec .time{position:relative;font:600 44px Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+#rec .acts{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+#rec .acts button{border:0;border-radius:18px;min-height:60px;font-weight:700;font-size:18px}
+#rec .stop{background:#fff;color:#1f1a24}
+#rec .discard{background:rgba(255,255,255,.18);color:inherit}
+@media (prefers-reduced-motion:reduce){#rec .ring::before{transition:none}.bar i{transition:none}}
+
+/* Bearbeiten */
+dialog{border:0;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:640px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(10,6,14,.55)}
+dialog textarea{width:100%;min-height:160px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-size:16px;resize:vertical}
+dialog .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+dialog audio{width:100%;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+.kv{display:grid;gap:4px;font-size:15px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+label.opt input{margin-top:5px;width:20px;height:20px;accent-color:var(--k)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="view on" id="v-start" aria-label="Erfassen">
+    <div class="top"><h1>Gedanken</h1><span class="date" id="today"></span></div>
+    <div id="modelNote"></div>
+    <div class="tiles">
+      <div class="tile kritiker"><button class="go" data-rec="kritiker"><span class="cnt" data-cnt="kritiker"></span><b>Kritiker</b><span>Was sagt die kritische Stimme?</span></button><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><button class="type" data-type="kritiker">Tippen</button></div>
+      <div class="tile erfolg"><button class="go" data-rec="erfolg"><span class="cnt" data-cnt="erfolg"></span><b>Was gut lief</b><span>Wo warst du heute gut genug?</span></button><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><button class="type" data-type="erfolg">Tippen</button></div>
+      <div class="tile glueck"><button class="go" data-rec="glueck"><span class="cnt" data-cnt="glueck"></span><b>Glücksmoment</b><span>Wann warst du wirklich glücklich?</span></button><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><button class="type" data-type="glueck">Tippen</button></div>
+    </div>
+    <h2>Heute</h2>
+    <div class="list" id="todayList"></div>
+  </section>
+
+  <section class="view" id="v-verlauf" aria-label="Verlauf">
+    <div class="top"><h1>Verlauf</h1><span class="date" id="totalCount"></span></div>
+    <input class="field" id="search" type="search" placeholder="Suchen, z. B. Heilbronn" autocomplete="off">
+    <div class="chips" id="catFilter">
+      <button class="chip" data-f="" aria-pressed="true">Alle</button>
+      <button class="chip" data-f="kritiker" aria-pressed="false">Kritiker</button>
+      <button class="chip" data-f="erfolg" aria-pressed="false">Was gut lief</button>
+      <button class="chip" data-f="glueck" aria-pressed="false">Glück</button>
+    </div>
+    <div id="history"></div>
+  </section>
+
+  <section class="view" id="v-ueberblick" aria-label="Überblick">
+    <div class="top"><h1>Überblick</h1></div>
+    <div class="chips" id="period">
+      <button class="chip" data-p="7" aria-pressed="true">7 Tage</button>
+      <button class="chip" data-p="30" aria-pressed="false">30 Tage</button>
+      <button class="chip" data-p="0" aria-pressed="false">Alles</button>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <div id="sumbar"></div>
+    <h2>Tag für Tag</h2>
+    <div id="days"></div>
+    <h2>Wiederkehrende Themen</h2>
+    <p class="muted small" style="margin-top:-6px">Eigene Themen findet die App auch, wenn du sie anders aussprichst: „Heilbronn“ findet „Webprojekt Heilbronn“, „Jobwechsel“ findet „den Job wechseln“.</p>
+    <form class="addtheme" id="addTheme"><input class="field" id="themeInput" placeholder="Eigenes Thema verfolgen …" autocomplete="off"><button class="btn">Hinzufügen</button></form>
+    <div class="preview" id="themePreview"></div>
+    <div class="list" id="themes"></div>
+    <div id="semantic"></div>
+  </section>
+
+  <section class="view" id="v-mehr" aria-label="Einstellungen">
+    <div class="top"><h1>Einstellungen</h1></div>
+    <h2>Sprachmodell</h2>
+    <p class="muted small">Die Spracherkennung (Whisper) läuft komplett auf deinem Handy. Das Modell wird einmal geladen und bleibt dann offline gespeichert. Keine Aufnahme verlässt das Gerät.</p>
+    <div id="modelOpts"></div>
+    <label class="opt"><input type="checkbox" id="cpuOnly"><span>Nur Prozessor verwenden<br><span class="muted small">Einschalten, falls die Grafikbeschleunigung Probleme macht.</span></span></label>
+    <div class="note" id="modelState"></div>
+    <h2>Schlaue Gruppen</h2>
+    <label class="opt"><input type="checkbox" id="semOn"><span>Ähnliche Gedanken nach Bedeutung gruppieren<br><span class="muted small">Lädt einmalig ein zweites kleines Modell (ca. 120 MB). Findet auch Aussagen, die ähnlich gemeint, aber anders formuliert sind.</span></span></label>
+    <h2>Daten</h2>
+    <div class="kv" id="storage"></div>
+    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn ghost" id="exportBtn">Sicherung speichern</button>
+      <label class="btn ghost" style="display:inline-grid;place-items:center">Sicherung laden<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      <button class="btn ghost" id="dropAudio">Alle Audios löschen</button>
+    </div>
+    <p class="muted small" style="margin-top:18px">Alles liegt nur in diesem Browser auf diesem Handy. Wenn du Chrome-Daten löschst, ist das Tagebuch weg. Speichere ab und zu eine Sicherung.</p>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Bereiche">
+  <button data-v="start" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Erfassen</button>
+  <button data-v="verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Verlauf</button>
+  <button data-v="ueberblick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/></svg>Überblick</button>
+  <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Mehr</button>
+</nav>
+
+<div id="rec" role="dialog" aria-modal="true" aria-label="Aufnahme">
+  <div><h1 id="recTitle"></h1><div class="q" id="recQ"></div></div>
+  <div class="mid"><div class="ring" id="ring"><span class="time" id="recTime">0:00</span></div><div id="recHint" class="small" style="opacity:.85">Sprich einfach los.</div></div>
+  <div class="acts"><button class="discard" id="recDiscard">Verwerfen</button><button class="stop" id="recStop">Fertig</button></div>
+</div>
+
+<dialog id="sheet">
+  <form method="dialog" id="sheetForm">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="sheetTitle">Eintrag</h3><button class="x" value="cancel" formnovalidate>Schließen</button></div>
+    <div class="chips" id="sheetCats">
+      <button type="button" class="chip" data-c="kritiker">Kritiker</button>
+      <button type="button" class="chip" data-c="erfolg">Was gut lief</button>
+      <button type="button" class="chip" data-c="glueck">Glück</button>
+    </div>
+    <textarea id="sheetText" placeholder="Was geht dir durch den Kopf?"></textarea>
+    <div id="sheetAudio"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="sheetSave">Speichern</button>
+      <button type="button" class="btn ghost" id="sheetRetr">Neu transkribieren</button>
+      <button type="button" class="btn ghost" id="sheetDel">Löschen</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
